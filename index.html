@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+		<title>Fibers and Singularities of ReLU Networks via Toric Path Lifting</title>
+		<link rel="stylesheet" href="dist/reset.css">
+		<link rel="stylesheet" href="dist/reveal.css">
+		<link rel="stylesheet" href="dist/theme/arturs.css">
+		<link rel="stylesheet" href="dist/theme/fonts.css">
+		<link rel="stylesheet" href="plugin/highlight/monokai.css">
+		<link rel="stylesheet" href="style.css?v=20260807-5">
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+				
+				<div style="display:none;">
+				\(
+					\def\R{\mathbb{R}}
+					\def\C{\mathbb{C}}
+					\def\W{\mathcal{W}}
+					\def\P{\mathcal{P}}
+					\def\K{\mathcal{K}}
+					\def\F{\mathcal{F}}
+					\def\T{\mathsf{T}}
+					\newcommand{\rank}{\operatorname{rank}}
+					\newcommand{\im}{\operatorname{Im}}
+					\newcommand{\codim}{\operatorname{codim}}
+					\newcommand{\relu}[1]{[#1]_+}
+					\newcommand{\norm}[1]{\lVert #1\rVert}
+				\)
+				</div>
+
+				<section class="titleslide">
+					<br><br><br>
+					<h2>ReLU Network Solution Sets <br> via the Toric Geometry of Path Lifting</h2>
+					<br><br><br><br>
+					<b>Arturs Berzins</b><br>
+					Iliad Research
+					<br><br><br>
+					<span class="subtitle">Fields Math of AI Seminar</span>
+					<br>
+					<span class="subtitle">November 30, 2026</span>
+					
+				</section>
+
+				<section class="motivation-slide">
+					<div class="title">Motivation</div>
+					
+					<br><br>
+					<div class="motivation-premises">
+						<div>Many parameters fit the same training data.</div>
+						<div>They can implement different functions away from the data.</div>
+						<div>Training doesn't sample these solutions uniformly.</div>
+					</div>
+
+					<br><br><br>
+
+					<div class="motivation-route">
+						<div class="fragment"><b>What solutions exist?</b> Solution set.</div>
+						<div class="fragment"><b>How do the solutions differ internally?</b> Algorithmic structures.</div>
+						<div class="fragment"><b>Which solutions does learning select?</b> Singularities.</div>
+					</div>
+
+					
+
+					
+				</section>
+
+				<section class="section-divider">
+					<div class="section-number">1</div>
+					<h2>What solutions exist?</h2>
+					<p>Describe the solution set using path lifting and toric geometry.</p>
+				</section>
+
+				<section>
+					<div class="title">ReLU network</div>
+					<div class="theorem">
+						<div class="label">Definition</div>
+						A feed-forward ReLU network:
+						\[
+						\begin{align}
+						a^{(0)}(x) &= x  && \text{input}
+						\\
+						\vdots
+						\\
+						z^{(\ell)}(x,w) &= W^{(\ell)}a^{(\ell-1)}(x,w)+b^{(\ell)} && \text{pre-activation}
+						\\
+						a^{(\ell)}(x,w) &= \relu{z^{(\ell)}(x,w)} &&  \text{activation}
+						\\
+						\vdots
+						\\
+						f(x,w) &= z^{(L)}(x,w)  && \text{output}
+						\end{align}
+						\]
+						Denote the parameters by \(w=(W^{(1)},b^{(1)},\ldots,W^{(L)},b^{(L)})\in\W=\R^d\).
+						<br>
+						Denote the widths by \(n_0,\ldots,n_L\). 
+					</div>
+					<br>
+					<div class="fragment"> <b>Remark.</b> The framework extends to any DAG architecture with 1-homogeneous activations.</div>
+				</section>
+
+				<section id="solution-set" class="fiber-pair-slide">
+                    <div class="title">Solution set</div>
+                    <div class="theorem">
+						<div class="label">Definition</div>
+						Let \(\W=\R^d\) be the parameter space and
+						\(f:\R^{n_0}\times\W\to\R^{n_L}\). <br>
+						For fixed data \(X= \R^{N\times n_0} \) and \(Y\in\R^{N\times n_L}\), define the finite-data realization map
+						\[
+						\begin{align}
+						\mu_X:\W &\to \R^{N\times n_L},
+						\\
+						\mu_X: w &\mapsto f(X,w).
+						\end{align}
+						\]
+						We call
+						\(
+						\mu_X^{-1}(Y)
+						\)
+						the solution set (also: interpolating set or fiber).
+					</div>
+                    
+						
+					
+					 
+                    <div class="solution-bottom-row fragment">
+                        <div class="solution-explanation"> 
+						The solution set is difficult to study in the weight space directly: <br>
+						<ul>
+							<li>$\mu_X$ is non-linear in $w$;</li>
+							<li>$\mu_X$ has global symmetries;</li>
+							<li>$\mu_X$ is analytic only piece-wise, $\W_{X,\kappa}:=\{w:\operatorname{sgn}z(X,w)=\kappa\}$.</li>
+						</ul>
+					</div>
+                        <figure class="fiber-pair-figure">
+                        <img src="figures/lifting/deep-weight-slice.svg" alt="Random two-dimensional parameter slice with pale activation regions, thin boundaries and a bold red fiber curve">
+                        <figcaption>A random 2D slice through $\W$.</figcaption>
+                    </figure>
+                    </div>
+                    
+				</section>
+
+				<section id="path-lifting-readout" class="fiber-pair-slide">
+				<div class="title">Path lifting and linear readout</div>
+				<div class="theorem">
+						<div class="label">Path expansion</div>
+						Let \(\mathcal Q\) be the network paths from an input or bias node to an output.
+						<br>
+						The lift $\phi:\W\to\R^{\mathcal Q}$ collects the products of weights $\phi_q(w)=\prod_{e\in q}w_e$ along each path $q\in\mathcal{Q}$.
+						<br>
+						$A(X,w) \in \mathbb{R}^{N \times \mathcal{Q}}$ combines the input values and the active paths on each sample. 
+						
+						\[
+						\mu_X(w)=A(X,w)\,\phi(w).
+						\]
+					</div>
+					<div class="solution-bottom-row fragment">
+					<div class="solution-explanation">
+						<span class="fragment">The readout $A$ still depends on the weights through the gates.</span>
+						 <br>
+						 <span class="fragment"><br>
+						However, $A$ is constant on each region $\W_{X,\kappa}$:
+						\[
+						\mu_X(w)=A_{X,\kappa}\phi(w).
+						\]
+						</span>
+
+						<span class="fragment">
+						<br>
+						Thus, on each lifted branch $\Sigma_{X,\kappa}:=\phi(\W_{X,\kappa}) \ni u$, 
+						fitting \(Y\) imposes the affine constraint 
+						
+						\[
+						Y = A_{X,\kappa}u.
+						\]
+						</span>
+					</div>
+					<figure class="fiber-pair-figure fragment">
+                        <iframe src="lifted-slice-interactive.html" title="Rotatable three-dimensional path-lifted parameter slice" style="display:block;width:100%;height:580px;border:0" loading="lazy"></iframe>
+                        <figcaption>The same slice under $\phi$. <br> 3D projection, hence affinity not seen.</figcaption>
+                    </figure>
+</div>
+
+				</section>
+
+				<section>
+					<div class="title">Lifted solution set of a ReLU network</div>
+					<div class="theorem">
+						<div class="label">Theorem</div>
+						The lifted solution set is a finite union of activation-restricted affine sections of a toric path image:
+						\[
+						\phi(\mu_X^{-1}(Y))=
+						\bigcup_{\kappa}
+						A^{-1}_{X,\kappa}(Y) \cap \Sigma_{X,\kappa} .  
+						\]
+					</div>
+
+					
+				</section>
+
+				<section class="path-lifting-definition-slide">
+					<div class="title">Path lifting</div>
+					<div class="theorem">
+						<div class="label">Definition (path lifting)</div>
+						For each output unit \(j\), let \(\mathcal Q_j\) be the directed paths from an input or bias node to \(j\), and put
+						\(\mathcal Q=\bigcup_{j=1}^{n_L}\mathcal Q_j\). Biases are represented by edges from constant-one nodes. The lifting map is
+						\[
+						\phi:\W\to\R^{\mathcal Q},\qquad
+						\phi_q(w)=\prod_{e\in q}w_e ,\qquad q\in\mathcal Q.
+						\]
+						The image \(\Sigma_{\W}:=\phi(\W)\) is the realizable path set.
+					</div>
+
+					<div class="path-lifting-example-layout fragment">
+						<div class="path-example-column">
+							
+							<svg class="path-network-overview" viewBox="0 0 440 180" role="img" aria-label="Two-one-two network with weights w one, w two, v one, and v two">
+								<line class="path-network-edge path-a" x1="35" y1="35" x2="220" y2="90"/>
+								<line class="path-network-edge path-b" x1="35" y1="145" x2="220" y2="90"/>
+								<line class="path-network-edge path-a" x1="220" y1="90" x2="405" y2="35"/>
+								<line class="path-network-edge path-b" x1="220" y1="90" x2="405" y2="145"/>
+								<text class="path-network-weight" x="116" y="49"><tspan class="math-letter">w</tspan><tspan class="math-subscript">1</tspan></text>
+								<text class="path-network-weight" x="116" y="139"><tspan class="math-letter">w</tspan><tspan class="math-subscript">2</tspan></text>
+								<text class="path-network-weight" x="310" y="49"><tspan class="math-letter">v</tspan><tspan class="math-subscript">1</tspan></text>
+								<text class="path-network-weight" x="310" y="139"><tspan class="math-letter">v</tspan><tspan class="math-subscript">2</tspan></text>
+								<circle class="path-glyph-node" cx="35" cy="35" r="14"/>
+								<circle class="path-glyph-node" cx="35" cy="145" r="14"/>
+								<circle class="path-glyph-node hidden" cx="220" cy="90" r="14"/>
+								<circle class="path-glyph-node" cx="405" cy="35" r="14"/>
+								<circle class="path-glyph-node" cx="405" cy="145" r="14"/>
+							</svg>
+
+							<div class="path-coordinate-list fragment">
+
+							<div class="path-coordinate-row">
+								<svg class="path-glyph" viewBox="0 0 180 74" role="img" aria-label="Path from input one to output one">
+									<line class="path-glyph-edge active" x1="15" y1="18" x2="90" y2="37"/>
+									<line class="path-glyph-edge" x1="15" y1="56" x2="90" y2="37"/>
+									<line class="path-glyph-edge active" x1="90" y1="37" x2="165" y2="18"/>
+									<line class="path-glyph-edge" x1="90" y1="37" x2="165" y2="56"/>
+									<circle class="path-glyph-node" cx="15" cy="18" r="8"/>
+									<circle class="path-glyph-node" cx="15" cy="56" r="8"/>
+									<circle class="path-glyph-node hidden" cx="90" cy="37" r="8"/>
+									<circle class="path-glyph-node" cx="165" cy="18" r="8"/>
+									<circle class="path-glyph-node" cx="165" cy="56" r="8"/>
+								</svg>
+								<div class="path-coordinate">$u_{11}=w_1v_1$</div>
+							</div>
+
+							<div class="path-coordinate-row">
+								<svg class="path-glyph" viewBox="0 0 180 74" role="img" aria-label="Path from input two to output one">
+									<line class="path-glyph-edge" x1="15" y1="18" x2="90" y2="37"/>
+									<line class="path-glyph-edge active" x1="15" y1="56" x2="90" y2="37"/>
+									<line class="path-glyph-edge active" x1="90" y1="37" x2="165" y2="18"/>
+									<line class="path-glyph-edge" x1="90" y1="37" x2="165" y2="56"/>
+									<circle class="path-glyph-node" cx="15" cy="18" r="8"/>
+									<circle class="path-glyph-node" cx="15" cy="56" r="8"/>
+									<circle class="path-glyph-node hidden" cx="90" cy="37" r="8"/>
+									<circle class="path-glyph-node" cx="165" cy="18" r="8"/>
+									<circle class="path-glyph-node" cx="165" cy="56" r="8"/>
+								</svg>
+								<div class="path-coordinate">$u_{12}=w_2v_1$</div>
+							</div>
+
+							<div class="path-coordinate-row">
+								<svg class="path-glyph" viewBox="0 0 180 74" role="img" aria-label="Path from input one to output two">
+									<line class="path-glyph-edge active" x1="15" y1="18" x2="90" y2="37"/>
+									<line class="path-glyph-edge" x1="15" y1="56" x2="90" y2="37"/>
+									<line class="path-glyph-edge" x1="90" y1="37" x2="165" y2="18"/>
+									<line class="path-glyph-edge active" x1="90" y1="37" x2="165" y2="56"/>
+									<circle class="path-glyph-node" cx="15" cy="18" r="8"/>
+									<circle class="path-glyph-node" cx="15" cy="56" r="8"/>
+									<circle class="path-glyph-node hidden" cx="90" cy="37" r="8"/>
+									<circle class="path-glyph-node" cx="165" cy="18" r="8"/>
+									<circle class="path-glyph-node" cx="165" cy="56" r="8"/>
+								</svg>
+								<div class="path-coordinate">$u_{21}=w_1v_2$</div>
+							</div>
+
+							<div class="path-coordinate-row">
+								<svg class="path-glyph" viewBox="0 0 180 74" role="img" aria-label="Path from input two to output two">
+									<line class="path-glyph-edge" x1="15" y1="18" x2="90" y2="37"/>
+									<line class="path-glyph-edge active" x1="15" y1="56" x2="90" y2="37"/>
+									<line class="path-glyph-edge" x1="90" y1="37" x2="165" y2="18"/>
+									<line class="path-glyph-edge active" x1="90" y1="37" x2="165" y2="56"/>
+									<circle class="path-glyph-node" cx="15" cy="18" r="8"/>
+									<circle class="path-glyph-node" cx="15" cy="56" r="8"/>
+									<circle class="path-glyph-node hidden" cx="90" cy="37" r="8"/>
+									<circle class="path-glyph-node" cx="165" cy="18" r="8"/>
+									<circle class="path-glyph-node" cx="165" cy="56" r="8"/>
+								</svg>
+								<div class="path-coordinate">$u_{22}=w_2v_2$</div>
+							</div>
+							</div>
+						</div>
+						<div class="path-variety-slot fragment">
+							<iframe
+								class="path-variety-frame"
+								src="path-image-cone.html?mode=linear&amp;v=20260819-3"
+								title="Three-dimensional linear section of the path-lift image"
+								loading="eager"
+							></iframe>
+						</div>
+					</div>
+				</section>
+
+
+
+
+
+
+				<section>
+					<div class="title">The lift quotients the generic rescaling symmetry</div>
+					<div class="theorem">
+						<div class="label">Fact [Stock &amp; Gribonval, 2022]</div>
+						For a hidden neuron \(v\) and \(c>0\), the positive rescaling
+						\[
+						w_{\bullet\to v}\mapsto c\,w_{\bullet\to v},\qquad
+						w_{v\to\bullet}\mapsto c^{-1}w_{v\to\bullet}
+						\]
+						leaves every path product unchanged. Thus the action of
+						\[
+						G=(\R_{>0})^{n_H}
+						\]
+						on the \(n_H\) hidden neurons satisfies \(\phi(g\cdot w)=\phi(w)\).
+					</div>
+					<br>
+					<div class="">The lift removes a positive-scaling degree of freedom per hidden neuron.</div>
+				</section>
+
+				<section>
+					<div class="title">Smooth locus</div>
+					<div class="theorem">
+						<div class="label">Theorem [Bona-Pellissier et al., 2022]</div>
+						Let
+						\(
+						S:=\{w\in\W:\exists\text{ hidden }v,
+						\ w_{\bullet\to v}=0\text{ or }w_{v\to\bullet}=0\}
+						\)
+						be the non-admissible locus, and let \(n_H\) be the number of hidden neurons.
+						
+						The admissible path image
+						\(\Sigma:=\phi(\W\setminus S)\) is a smooth manifold of dimension
+						\[
+						\dim\Sigma=d-n_H.
+						\]
+					</div>
+					<br>
+					<div class=""><b>Remark.</b> On the admissible locus, \(\phi\) is locally injective modulo \(G\).
+						Locally, \(\Sigma\) parametrizes the positive-rescaling quotient. Hence, \(\dim\Sigma=d-n_H\).</div>
+				</section>
+
+
+
+				
+				
+
+				<section class="section-divider">
+					<div class="section-number">1.5</div>
+					<h2>Toric geometry</h2>
+					<p>Connect the lift to toric geometry.</p>
+				</section>
+
+				<section class="toric-intro-slide">
+					<div class="title">Toric geometry</div>
+					<div class="toric-intro-layout toric-intro-left-only">
+					<div class="toric-intro-copy">
+					<div class="theorem">
+						<div class="label">Fact (monomial maps)</div>
+						For the exponent matrix
+						\(B=[b_1\ \cdots\ b_m]\in\mathbb Z^{r\times m}\), the monomial map
+						\[
+						\varphi_B:(\C^*)^r\longrightarrow\C^m,
+						\qquad
+						t\longmapsto(t^{b_1},\ldots,t^{b_m})
+						\]
+						has an affine toric variety as the Zariski closure of its image.
+					</div>
+
+					<span class="fragment">
+					<br><br><br>
+					
+					
+					Many properties of toric varieties are <b>combinatorial</b>:
+					<ul>
+						<li>the <b>dimension</b> is the rank of the exponent matrix \(B = [b_1\ \cdots\ b_m]\),</li>
+						<li>the <b>ideal</b> is generated by the binomial relations defined by \(\ker_{\mathbb Z} B\),</li>
+						<li>the toric boundary contains <b>singularities</b> that can be described and resolved via polyhedral geometry.</li>
+					</ul>
+					
+					</span>
+					</div>
+					
+					</div>
+					
+					
+				</section>
+
+				<section>
+					<div class="title">The path lift is a monomial map</div>
+					<div class="theorem">
+						<div class="label">Definition (exponents of path lift)</div>
+						Let \(E\) be the set of network edges. 
+						For the path \(q\in\mathcal Q\), write the path coordinate as \(\phi_q(w)=w^{b_q}\) with the exponent vectors
+						\[
+						b_q=(b_{eq})_{e\in E}\in\{0,1\}^{E},
+						\qquad b_{eq}=\mathbf 1_{\{e\in q\}}.
+						\]
+						
+						The exponent matrix is the <b>path-incidence matrix</b>
+						\[
+						B_{\mathcal Q}:=[b_q]_{q\in\mathcal Q}.
+						\]
+
+						The exponent configuration is
+						\[
+						\mathcal B:=\{b_q:q\in\mathcal Q\}.
+						\]
+					</div>
+					
+				</section>
+
+				<section>
+					<div class="title">The complexified path image has a toric closure</div>
+					<div class="theorem">
+						<div class="label">Theorem (toric path image)</div>
+						Let \(\phi_{\C}:\C^E\to\C^{\mathcal Q}\) be the same monomial map over \(\C\), and set
+						\(\Sigma_{\C}^{\times}:=\phi_{\C}((\C^*)^E)\). Then
+						\[
+						\overline\Sigma_{\C}:=
+						\overline{\Sigma_{\C}^{\times}}^{\mathrm{Zar}}
+						\cong \operatorname{Spec}\C[\mathbb N\mathcal B]
+						\]
+						is an affine toric variety.
+					</div>
+					<br>
+
+					<div>
+						<b>Remark.</b>
+						<ul>
+						
+						<li>The lifted image lies in the real locus of the toric variety
+						\(\Sigma_{\W}\subset \overline{\Sigma}_{\mathbb C}(\mathbb R) :=\overline{\Sigma}_{\mathbb C}\cap\mathbb R^{\mathcal Q}.\)</li>
+						 
+						<li>\(\phi((\R^*)^E)\subset\Sigma_{\C}^{\times}\cap\R^{\mathcal Q}\) lies in the dense torus orbit. </li>
+						<li>Parameters with any zero weights $\mathbb{R}^E \setminus (\mathbb{R}^*)^E$, including the non-admissible locus \(S\), map to the toric boundary.</li>
+						</ul>
+					</div>
+					
+				</section>
+
+				<section class="toric-relations-slide">
+					<div class="title">The path ideal is generated by quadratic tail exchanges</div>
+					<div class="theorem">
+						<div class="label">Fact (toric ideal)</div>
+						The defining ideal of \(\overline\Sigma_{\C}\) is
+						\(
+						I_{\Sigma}
+						=\left\langle
+						u^\alpha-u^\beta:
+						\alpha,\beta\in\mathbb N^{\mathcal Q},\
+						B_{\mathcal Q}\alpha=B_{\mathcal Q}\beta
+						\right\rangle.
+						\)
+					</div>
+					<p class="path-balance-interpretation">
+						<b>Interpretation.</b> The vectors \(\alpha\) and \(\beta\) encode two multisets of paths.
+						The equality says that they contain every edge equal times.
+					</p>
+					<br>
+					
+					<div class="theorem">
+						<div class="label">Theorem (quadratic generation)</div>
+						Assume that \(\mathcal Q\) contains all complete source-to-sink paths
+						and that each edge has an independent parameter. If \(p,q\) meet at
+						a vertex, exchange their tails to obtain \(p',q'\). Then
+						\[
+						I_{\Sigma}
+						=\left\langle
+						u_pu_q-u_{p'}u_{q'}:
+						\text{all common-vertex tail exchanges}
+						\right\rangle.
+						\]
+					</div>
+					<br>
+					<img
+						class="quadratic-exchange-figure"
+						src="figures/toric/quadratic_tail_exchange_2_1_2.svg?v=20260806-2"
+						alt="Quadratic tail exchange in a two-one-two network">
+					
+				</section>
+
+
+				<section class="affine-section-example-slide">
+					<div class="title">Affine readout nullspace</div>
+					<br><br>
+					<div class="">
+						For the bias-free $2-1-2$ DLN, take $X=[1,1]$ and $Y=[1,1]$.
+						$$
+						A_X=\begin{bmatrix}1&1&0&0\\0&0&1&1\end{bmatrix},
+						\qquad \dim\ker A_X=2.
+						$$
+					</div>
+					<br><br>
+					<div class="affine-section-example-visual">
+						<iframe
+							class="affine-section-frame"
+							src="path-image-cone.html?mode=affine&amp;v=20260819-3"
+							title="Affine readout line intersecting the toric cone section"
+							loading="eager"
+						></iframe>
+					</div>
+					<div class="figure-caption affine-section-example-caption">
+						
+						
+					</div>
+				</section>
+
+				<section>
+					<div class="title">Example</div>
+
+					\[
+						f(x,\theta)=w_3\relu{w_2\relu{w_1x+b_1}+b_2},
+						\qquad
+						\theta=(w_1,b_1,w_2,b_2,w_3)\in\mathbb R^d,\quad d=5.
+					\]
+					<ul>
+						<li>$n_H=2$ hidden neurons</li>
+						<li>$\dim(\Sigma_\W) = r=d-n_H=3$ generically</li>
+						<li>
+							\(
+								\phi(\theta)=
+								(w_3w_2w_1,\; w_3w_2b_1,\; w_3b_2) := (u_1,u_2,u_3)
+								= u
+							\)
+						</li>
+						<li>$\phi$ is surjective, $\Sigma_\mathcal{W}=\mathbb{R}^3$, (set) intersections are trivial $ \Sigma_\mathcal{W} \cap \mathcal{S} = \mathcal{S}$ for any $\mathcal{S} \subset \mathbb{R}^3$</li>
+
+					</ul>
+					
+
+					<br><br>
+					<span class="fragment">
+						Take a simple dataset:
+						\(
+							X=\begin{bmatrix}-1\\ 1\end{bmatrix},
+							\qquad
+							Y=\begin{bmatrix}0\\ 1\end{bmatrix}.
+						\)
+					</span>
+
+					<br><br><br>
+					<span class="fragment">
+						<b>DLN</b>: all paths are used. The affine constraints 
+						\begin{align}
+							-u_1 + u_2 + u_3 = 0
+							\\
+							u_1 + u_2 + u_3 = 1
+						\end{align}
+						are solved by $u_1=\frac12,\; u_2+u_3=\frac12 $.
+					</span>
+
+					<br><br><br>
+					<span class="fragment">
+						In the previous notation:
+						\(
+							A_X^{\mathrm{DLN}}
+							=
+							\begin{bmatrix}
+								-1 & 1 & 1\\
+								1 & 1 & 1
+							\end{bmatrix}
+							\)
+						with
+						\(
+							\ker A_X^{\mathrm{DLN}}=\mathrm{span}\{(0,1,-1)\}
+						\).
+					</span>
+
+				</section>
+
+				<section>
+					
+					<br><br><br><br><br>
+					<div class="three-col">
+						<div>
+							<div class="model-name">DLN</div>
+							<img src="figures/fiber_1111/DLN.png" alt="DLN lifted fiber">
+							<div class="figure-caption">one global readout</div>
+						</div>
+						<div class="fragment">
+							<div class="model-name">All gated DLNs</div>
+							<img src="figures/fiber_1111/GDLN.png" alt="GDLN lifted fiber">
+							<div class="figure-caption">all externally chosen gates</div>
+						</div>
+						<div class="fragment">
+							<div class="model-name">ReLU</div>
+							<img src="figures/fiber_1111/ReLU.png" alt="ReLU lifted fiber">
+							<div class="figure-caption">GDLNs with pre-activation consistencies</div>
+						</div>
+					</div>
+				</section>
+
+
+				<section class="gradient-flow-1111-slide">
+					<div class="title">Initialization bias</div>
+					<br><br>
+					<iframe
+						class="gradient-flow-frame"
+						src="fiber-gradient-flow-1111.html?embed=1&amp;v=20260807-3"
+						title="Interactive 1-1-1-1 lifted gradient-flow trajectories"
+						loading="eager"
+					></iframe>
+					
+				</section>
+
+
+				<section class="algorithmic-import">
+					<div class="title">Solutions and fiber geometry</div>
+					<br>
+					
+					<br><br>
+					Left: lifted fiber | Right: realized network \(\mathbb{R} \rightarrow \mathbb{R}\) at the selected parameter
+					
+					<br><br>
+					<iframe
+						class="fiber-explorer-frame"
+						src="algorithmic-assets/fiber-explorer-1111.html?embed=1&amp;v=20260807-2"
+						title="Interactive 1-1-1-1 lifted fiber and activation explorer"
+						loading="eager"
+					></iframe>
+					
+					<div class="fragment fiber-choice-prompt">
+						Cells and solution qualities seem to relate.
+					</div>
+				</section>
+
+
+				<section class="section-divider">
+					<div class="section-number">3</div>
+					<h2>How do the solutions differ internally?</h2>
+					<p>Study the model-internal computations using causal abstractions.</p>
+				</section>
+
+				<section class="algorithmic-import">
+					
+					<br><br><br><br><br><br>
+					<b>Research question</b>:<br>
+					How are the different computational structures organized in the fiber?
+					
+
+					<br><br>
+					<b>H1</b>: <br>
+					A connected component implies an algorthmic equivalence class.
+
+					<br><br>
+					<b>H2</b>: <br>
+					Topological inclusion (face relations) captures algorithmic abstractions.
+
+
+					
+				</section>
+
+				<section class="algorithmic-import text-plot-slide">
+                    <div class="plot-slide-content">
+                        <div class="title">Toy problem: \(n\)-bit parity</div>
+                        <div class="plot-slide-text"><ul>
+						<li>
+							\(\{ 0,1 \}^n \to \{0,1\} \)
+						</li>
+						<li>Shallow ReLU can solve this exactly; lifted fiber is a polyhedral complex</li>
+						<li>At least two algorithms for any \(n\)
+							<ul>
+							<li>Hamming-counter: uses \(n\) neurons</li>
+							<li>Vertex-detector: uses \(2^{n-1}\) neurons</li>
+						</ul></li>
+						<li>can vary \(n\) and network width</li>
+					</ul></div>
+                        <iframe class="parity-plot-frame fragment" data-src="algorithmic-assets/plots/parity-circuits.html" title="Three-bit parity: switching surfaces"></iframe>
+                    </div>
+                </section>
+
+
+				<section class="algorithmic-import text-plot-slide">
+                    <div class="plot-slide-content">
+                        <div class="title">XOR at \(n=2\)</div>
+                        <div class="plot-slide-text"><ul>
+							<li>2-2'-1' ReLU net can solve XOR </li>
+							<li>9 parameters - 2 symmetries = 7 paths</li>
+							<li>the polyhedral complex fiber
+							<ul>
+									<li>262 cells</li>
+									<li>6 connected components</li>
+									<li>max dimension 4</li>
+									
+									<li><a href="algorithmic-assets/plots/xor_hasse_all.svg" target="_blank" rel="noopener">Hasse diagram</a></li>
+								</ul></li>
+						</ul></div>
+                        <iframe class="parity-plot-frame fragment" data-src="algorithmic-assets/plots/xor-projections.html" title="XOR fiber: six connected components"></iframe>
+                    </div>
+                </section>
+
+				<section class="algorithmic-import section-divider">
+					
+					<h2>Algorithmic equivalence</h2>
+					<p>When are two algorithms the same?</p>
+				</section>
+
+				<section class="algorithmic-import">
+					<div class="title">When are two algorithms the same?</div>
+					Blass et al. 2009
+					<br><br><br><br>
+					Programs < Algorithms < Functions
+					<br><br>
+					<em>one cannot give a precise equivalence relation capturing the intuitive notion of "the same algorithm"</em>
+					<br><br>
+					Obstacles: context, level of abstraction, intention
+
+					<br><br><br><br><br><br>
+					<div class="fragment" style="text-align: center;">We do not strive for a <em>universal</em> equivalence.</div>
+				</section>
+
+
+				<section class="algorithmic-import">
+					<div class="title">Causal abstractions</div>
+					Geiger et al. 2025
+					<br><br><br><br>
+					Proposed foundational basis for mech-interp
+					<br><br>
+					<b>Causal models</b> represent and help analyze and predict cause-and-effect relationships within a system.
+					<br><br>
+					<b>Causal abstraction</b> describes when a high-level causal model is an abstraction of a low-level causal model.
+
+					<br><br><br><br>
+					<span class="fragment">
+					<b>Equivalence</b>: an invertible transformation of states (and interventions) that preserves causal behavior.
+					
+					<br><br>
+					<b>Abstraction</b>: a many-to-one transformation of states (and corresponding interventions) that preserves the high-level causal behavior.
+					<br><br>
+					<b>Approximate transformation</b>: a transformation that preserves causal behavior up to a specified error.
+					</span>
+
+				</section>
+
+
+				<section class="algorithmic-import">
+					<div class="title">Causal abstractions on XOR</div>
+					Practical classification handle: which datapoints get merged as representations?
+					<br><br>
+
+					<a href="algorithmic-assets/plots/xor_hasse_all_causal.svg" target="_blank" rel="noopener">Classified Hasse diagram</a>
+					<br><br><br>
+					<span class="fragment">
+					
+						<br><br>
+					Abstraction lattice:
+						\[
+						\begin{array}{ccccc}
+						&&I&&\\
+						&\swarrow&&\searrow&\\
+						E&&&&O\\
+						&\searrow&&\swarrow&\\
+						&&P&&
+						\end{array}
+						\]
+					<ul>
+						
+						<li>E and O are two different abstractions of I</li>
+						<li>E and O do not appear in the same connected component of the fiber</li>
+						
+					</ul>
+					</span>
+
+				</section>
+
+				<section class="algorithmic-import">
+
+					<div class="title">Conclusion on algorthmic structures</div>
+					<ul class="">
+						<li>H1: true in XOR, if we allow for abstractions.</li>
+						<li>H2: false: face inclusion doesn't act as abstraction.</li>
+						<li>The fiber geometry regulates which abstractions are reachable as parameter deformations.</li>
+					</ul>
+					<br><br><br>
+
+					<span class="fragment">
+						Future work with Iliad fellow Siddharth Setlur - <br>
+						Leverage causal abstrations in learning theory:<br>
+						<ul>
+							<li>Description of symmetry orbits in terms of causal abstractions</li>
+							<li>Do critical points have meaning from the perspective of causal abstractions?</li>
+							<li>Is there a relative ordering of learning coefficients and causal abstractions?</li>
+						</ul>
+					</span>
+				</section>
+
+				
+
+				<section class="section-divider">
+					<div class="section-number">4</div>
+					<h2>Singularities</h2>
+					<p>Separate singularities of the lift and exceptional intersections.</p>
+				</section>
+
+				<section>
+					<div class="title">Why singularities matter</div>
+					<br><br><br><br>
+					<ol class="linear-list">
+						<li><b>Geometry:</b> the fiber dimension or local topology can change.</li>
+						<li><b>Optimization:</b> rank loss changes the locally visible descent directions, dynamics nearby stagnate.</li>
+						<li><b>Singular learning theory:</b> predicts that Bayesian posterior concentrates around singularities which improves generalization.</li>
+					</ol>
+					<br><br>
+					<p class="">Explicit RLCT results are known for DLNs and certain shallow ReLU models [Aoyagi, 2025].</p>
+
+					
+				</section>
+
+				<section class="singularity-taxonomy-slide">
+					<div class="title">Singularities in AG vs SLT</div>
+
+					<div class="singularity-rank-definitions">
+						<br><br><br>
+						Rank of the realization map at $w$:
+						\[
+						r(w):=\rank D_w\mu_{X}(w).
+						\]
+
+						<br><br>
+
+						Generic neighborhood rank:
+						\[
+						\bar r(w):=\max_{w'\in U(w)}r(w').
+						\]
+					</div>
+						<br><br>
+
+					<table class="singularity-taxonomy-table">
+						<colgroup>
+							<col style="width:14%">
+							<col style="width:14%">
+							<col style="width:14%">
+							<col style="width:12%">
+							<col style="width:14%">
+							<col style="width:16%">
+							<col style="width:15%">
+						</colgroup>
+						<thead>
+							<tr>
+								<th>AG terminology</th>
+								<th>Lifted fiber</th>
+								<th>Rank condition</th>
+								<th>\(\dim_{\phi(w)}F_\kappa^\phi\)</th>
+								<th>SLT terminology</th>
+								<th>Loss</th>
+								<th>Intersection</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td class="row-head">Regular</td>
+								<td>Identifiable</td>
+								<td>\(r(w)=\bar r(w)\)</td>
+								<td>\(=0\)</td>
+								<td>Regular</td>
+								<td>Morse</td>
+								<td>Clean</td>
+							</tr>
+							<tr>
+								<td class="row-head">Regular</td>
+								<td>Redundant</td>
+								<td>\(r(w)=\bar r(w)\)</td>
+								<td>\(>0\)</td>
+								<td>(Mildly) singular</td>
+								<td>Morse&ndash;Bott</td>
+								<td>Clean</td>
+							</tr>
+							<tr class="rank-singular-row">
+								<td class="row-head">Singular</td>
+								<td>Identifiable</td>
+								<td>\(r(w)<\bar r(w)\)</td>
+								<td>\(=0\)</td>
+								<td>Singular</td>
+								<td>Non-Morse&ndash;Bott</td>
+								<td>Higher-order contact</td>
+							</tr>
+							<tr>
+								<td class="row-head">Singular</td>
+								<td>Redundant</td>
+								<td>\(r(w)<\bar r(w)\)</td>
+								<td>\(>0\)</td>
+								<td>Singular</td>
+								<td>Non-Morse&ndash;Bott</td>
+								<td>Higher-order contact</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<div class="singularity-table-note">
+						The regular redundant case is singular in the broad SLT sense 
+						because the parametrization is non-identifiable, but it is only "mildly singular" since the loss is Morse-Bott.
+					</div>
+				</section>
+
+				<section>
+					<div class="title">Two rank mechanisms</div>
+					<div class="theorem">
+						<div class="label">Lemma</div>
+						On a smooth fixed branch,
+						\[
+						D\mu_{X,\kappa}(w)=A_{X,\kappa}D\phi(w).
+						\]
+						If \(\im D\phi(w)=T_u\Sigma\), then
+						\[
+						\rank D\mu_{X,\kappa}(w)
+						=\dim T_u\Sigma-
+						\dim\left(T_u\Sigma\cap\ker A_{X,\kappa}\right).
+						\]
+					</div>
+					<br>
+					<ol class="linear-list" style="margin-top:38px;">
+						<li><b>Intrinsic rank loss:</b> \(D\phi(w)\) fails to span the generic tangent space. Example: dead neurons.</li>
+						<li><b>Extrinsic rank loss:</b> \(T_u\Sigma\) has exceptional alignment with \(\ker A_{X,\kappa}\). Example: duplicate neurons.</li>
+					</ol>
+					
+				</section>
+
+                <section id="extrinsic-fold-example">
+                    <div class="title">Extrinsic singularity example</div>
+                    <div class="theorem" style="margin-top:38px;">
+                        <div class="label">Extrinsic singularity</div>
+                        Higher-order contact between the smooth path variety \(\Sigma\)
+                        and the affine readout fiber \(A_{X,\kappa}^{-1}(Y)\).
+                        <p>A tangent direction is invisible to first order, but changes the output at second order.</p>
+                    </div>
+                    <div class="fragment" style="margin-top:48px;">
+                    	<p>1-4'-2 ReLU network with 6 data points.</p>
+                        <p>Eleven quadratic loss directions and one quartic direction:</p>
+                        \[
+                        K\asymp\sum_{i=1}^{11}s_i^2+t^4,
+                        \qquad
+                        \lambda=\frac{11}{2}+\frac14=\frac{23}{4}
+                        &lt;6=\frac12\operatorname{codim}F.
+                        \]
+                        <div class="takeaway">The lifted view allowed to construct this RLCT deficit example via higher-order contact.</div>
+                    </div>
+                    
+                </section>
+
+				
+
+
+				<section id="singularity-universality" class="universality-slide">
+					<div class="title">Universality of weight space singularities</div>
+					<div class="theorem">
+						<div class="label">Local universality (informal)</div>
+						Any polynomial singularity can occur in the local fitting equations of a ReLU network.
+						<br>Up to a change of coordinates, additional independent regular constraints, and free parameters.
+					</div>
+					<ul class="linear-list universality-points fragment">
+						<li>Already with one hidden layer and three outputs. Input and hidden dimensions and dataset size grows.</li>
+						<li>The complexity occurs inside one activation region.</li>
+						<li>Singularity persists on an open set of samples, with the teacher fixed.</li>
+						
+						<li>Extends to deep networks with any analytic (non-affine) activations.</li>
+					</ul>
+
+					<p class="universality-credit">In collaboration with Edmund Lau (UK AISI / Resolution).</p>
+
+					
+				</section>
+
+				<section id="universality-construction" class="universality-slide">
+					<div class="title">Universality of weight space singularities</div>
+					<div class="construction-points">
+						<b>Construction</b>
+						<p>
+							Any polynomial equation can be built from additions and multiplications. 
+							Encode these operations using point-line incidences, then construct a network whose fitting equations enforce those incidences.
+						</p>
+					</div>
+					<figure class="universality-figure">
+						<img src="incidence_arithmetic.png" alt="Point-line constructions encoding addition c=a+b and multiplication c=ab">
+					</figure>
+					<div class="implication-points fragment">
+						<b>Implications</b>
+						<ul class="linear-list" style="padding-top:20px;">
+							<li>Arbitrarily complicated local fitting geometry and orders of vanishing.</li>
+							<li>Computing the local RLCT as hard as computing the RLCT of an arbitrary polynomial ideal (\(\exists\mathbb R\)-hard).</li>
+							<li>A weak no-go result: the local RLCT is not easily determined from the available observables.<br>
+							Even the same data, targets, gates, activation rank and Jacobian rank can give different local RLCTs.</li>
+							<li>Universality still permits explicit RLCT formulas in restricted settings.</li>
+						</ul>
+					</div>
+				
+				</section>
+
+				
+
+				
+
+				
+
+				
+
+				<section id="closing-conclusion">
+                    <div class="title">Conclusion</div>
+                    <p>Open questions</p>
+                    <ul class="linear-list">
+                        <li>Scale the fiber computation using computational algebraic geometry.</li>
+                        <li>Develop an effective theory of the fiber.</li>
+                        <li>Connect fiber geometry, algorithmic structures, and implicit bias.</li>
+                    </ul>
+                    <p style="margin-top:56px;">Acknowledgements</p>
+                    <ul class="linear-list">
+                        <li>Renata Picciotto (Iliad fellow): lifting and global factorization follow-up work and dicsussions.</li>
+                        <li>Edmund Lau (UK AISI / Resolution): collaboration on universality of fitting singularities.</li>
+                        <li>Siddharth Setlur (Iliad fellow): ongoing work on causal abstractions and their connection to learning theory.</li>
+                    </ul>
+                </section>
+
+                <section>
+					<div class="title">References</div>
+					<ol class="references compact">
+						<li>P. Stock and R. Gribonval. <em>An Embedding of ReLU Networks and an Analysis of Their Identifiability.</em> Constructive Approximation, 2022.</li>
+						<li>J. Bona-Pellissier, F. Malgouyres, and F. Bachoc. <em>Local Identifiability of Deep ReLU Neural Networks: The Theory.</em> NeurIPS, 2022.</li>
+						<li>D. Cox, J. Little, and H. Schenck. <em>Toric Varieties.</em> American Mathematical Society, 2011.</li>
+						<li>M. Aoyagi. <em>Singular Learning Coefficients and Efficiency in Learning Theory.</em> arXiv:2501.12747, 2025.</li>
+						<li>S. Marcotte, G. Peyr&eacute;, and R. Gribonval. <em>Intrinsic Training Dynamics of Deep Neural Networks.</em> arXiv:2508.07370, 2025.</li>
+						<li>A. Blass, N. Dershowitz, and Y. Gurevich. <a href="https://arxiv.org/abs/0811.0811" target="_blank" rel="noopener"><em>When Are Two Algorithms the Same?</em></a> Bulletin of Symbolic Logic, 2009.</li>
+                        <li>A. Geiger et al. <a href="https://www.jmlr.org/papers/v26/23-0058.html" target="_blank" rel="noopener"><em>Causal Abstraction: A Theoretical Foundation for Mechanistic Interpretability.</em></a> Journal of Machine Learning Research, 26(83):1–64, 2025.</li>
+                    </ol>
+				</section>
+
+
+				<section class="section-divider">
+					<div class="section-number">5</div>
+					<h2>Backup</h2>
+					
+				</section>
+
+				<section>
+					<div class="title">The network output is a gated sum of the path coordinates</div>
+					<div class="theorem">
+						<div class="label">Fact [Stock &amp; Gribonval, 2022]</div>
+						For every output unit \(j\),
+						\[
+						f_j(x,w)=\sum_{q\in\mathcal Q_j}\alpha_q(x,w)\phi_q(w).
+						\]
+						For \(q\in\mathcal Q\), write
+						\[
+						\alpha_q(x,w)=\xi_q(x)
+						\prod_{v\in q\cap V_H}\mathbf 1_{\{z_v(x,w)>0\}},
+						\]
+						where \(V_H\) is the set of hidden units and \(\xi_q(x)\) is the input coordinate at which \(q\) starts, or \(1\) for a bias path.
+						
+						Writing \(A(X,w)\) that collects all $\alpha_q$, the <b>factorization</b> is \[ 
+						\mu_X(w)=A(X,w)\phi(w). 
+						
+						\]
+					</div>
+				</section>
+
+				<section>
+					<div class="title">The readout is piecewise constant in weights</div>
+					<div class="theorem">
+						<div class="label">Proposition [Bona-Pellissier et al., 2022, Prop. 2]</div>
+						Let \(z(X,w)\) collect all hidden-unit preactivations on \(X\). For a sign pattern \(\kappa\), define
+						\[
+						\W_{X,\kappa}:=\{w:\operatorname{sgn}z(X,w)=\kappa\}.
+						\]
+						The activation operator \(\alpha(X,w)\) is constant on \(\W_{X,\kappa}\). Denote the corresponding linear readout by
+						\[
+						A_{X,\kappa}:\R^{\mathcal Q}\to\R^{N\times n_L}.
+						\]
+						Then
+						\[
+						\mu_X(w)=A_{X,\kappa}\phi(w),\qquad w\in\W_{X,\kappa}.
+						\]
+					</div>
+					
+					<br>
+					<div class=""><b>Remark</b>: Neither the preactivations nor membership in \(\W_{X,\kappa}\) can, in general, be recovered from \(\phi(w)\) alone.</div>
+					
+					
+				</section>
+
+
+
+				
+
+				<section>
+					<div class="title">Computational enumeration example</div>
+					<div class="two-col experiment-setup-layout">
+						<ul class="linear-list compact">
+							<li><b>Task.</b> \(y=(a+b)\bmod 3\), 5/9 train points.</li>
+							<li><b>Model.</b> A \(2\!-\!2\!-\!1\) shallow ReLU network with hidden biases and eight parameters; the training data can be fit exactly.</li>
+							<li><b>Path lift.</b> Six paths, \(\phi:\mathbb R^8\to\mathbb R^6\) again surjective. \(\Sigma=\R^q\) and intersections are trivial.
+							</li>
+						</ul>
+						<img class="experiment-setup-figure"
+							src="figures/experiment/modular_addition_train_split.svg"
+							alt="Modular addition task and five-point training split">
+					</div>
+				</section>
+
+				<section>
+					<div class="title">Exact enumeration for shallow scalar networks</div>
+					<br>
+					Rough steps and counts for this problem: <br><br>
+					<ol class="step-list ">
+						<li>Enumerate feasible neuron gating patterns (modulo hidden-neuron permutation) $\rightarrow 528$.</li>
+						<li>Solve the branch affine equations \(A_{X,\kappa}u=Y\) $\rightarrow 111$.</li>
+						<li>Test weak and strict ReLU consistency with linear programs $\rightarrow 16 / 4$.</li>
+						<li>Force zero preactivations to recover boundary faces and closure relations $\rightarrow 12$.</li>
+					</ol>
+				</section>
+
+				
+
+				<section class="fiber-explorer-slide">
+					<div class="title">Lifted fiber</div>
+					<br><br><br>
+					<iframe
+						class="fiber-explorer-frame"
+						src="fiber-explorer.html?embed=1&amp;v=20260806-1"
+						title="Interactive lifted fiber and input-space partition explorer"
+						loading="eager"
+					></iframe>
+				</section>
+
+				<section>
+					<div class="title">Initialization bias on training illustrated</div>
+					<img class="training-trajectory-figure"
+						src="figures/experiment/training_pytorch_default.png"
+						alt="Training trajectories from PyTorch default initialization">
+					<div class="figure-caption trajectory-caption">
+						PyTorch default: \(W_{hi}\sim\operatorname{Unif}[-1/\sqrt 3,1/\sqrt 3]\),
+						\(a_h\sim\operatorname{Unif}[-1/\sqrt 2,1/\sqrt 2]\).
+					</div>
+				</section>
+
+				<section>
+					<div class="title">Initialization bias on training illustrated</div>
+					<img class="training-trajectory-figure"
+						src="figures/experiment/training_uniform_scale1.png"
+						alt="Training trajectories from uniform initialization with scale one">
+					<div class="figure-caption trajectory-caption">
+						Uniform initialization, scale \(s=1\): \(W_{hi},a_h\sim\operatorname{Unif}[-1,1]\).
+					</div>
+				</section>
+
+				<section>
+					<div class="title">Initialization bias on training illustrated</div>
+					<img class="training-trajectory-figure"
+						src="figures/experiment/training_uniform_scale2.png"
+						alt="Training trajectories from uniform initialization with scale two">
+					<div class="figure-caption trajectory-caption">
+						Uniform initialization, scale \(s=2\): \(W_{hi},a_h\sim\operatorname{Unif}[-2,2]\).
+					</div>
+				</section>
+
+				<section>
+					<div class="title">Initialization bias on training illustrated</div>
+					<img class="training-trajectory-figure"
+						src="figures/experiment/training_uniform_scale3.png"
+						alt="Training trajectories from uniform initialization with scale three">
+					<div class="figure-caption trajectory-caption">
+						Uniform initialization, scale \(s=3\): \(W_{hi},a_h\sim\operatorname{Unif}[-3,3]\).
+					</div>
+				</section>
+
+				<section>
+					<div class="title">Generalization on the training fiber</div>
+					<img class="figure-medium figure-wide" src="figures/experiment/lifted_fiber_test_loss.png" alt="Test loss over the lifted train fiber">
+					<div class="figure-caption">Held-out MSE over the exact training fiber; minimum plotted value approximately \(0.942\).</div>
+					<br>
+					<div>No point of the training fiber is an exact test-set interpolant.</div>
+					<div>However, the example is too small to discuss generalization phenomena (versus just memorization).</div>
+					<br><br>
+					<div class="fragment">We haven't discussed the weight-space fiber. Pre-image is trivial on the smooth locus; less so on the non-admissible set. </div>
+				</section>
+
+
+			</div>
+		</div>
+
+		<script src="dist/reveal.js"></script>
+		<script src="plugin/notes/notes.js"></script>
+		<script src="plugin/markdown/markdown.js"></script>
+		<script src="plugin/highlight/highlight.js"></script>
+		<script src="plugin/math/math.js"></script>
+		<script>
+			
+            // Forward keyboard navigation from the imported interactive plots.
+            window.addEventListener('message', event => {
+                if (!Array.from(document.querySelectorAll('.algorithmic-import .parity-plot-frame')).some(frame => frame.contentWindow === event.source)) return;
+                if (event.data?.type !== 'fiber-plot-key') return;
+                if (['ArrowRight', 'PageDown'].includes(event.data.key)) Reveal.next();
+                if (['ArrowLeft', 'PageUp'].includes(event.data.key)) Reveal.prev();
+                if (event.data.key === 'Escape') Reveal.toggleOverview();
+            });
+
+			Reveal.initialize({
+				hash: true,
+				slideNumber: true,
+				transition: 'none',
+				controls: false,
+				progress: false,
+				navigationMode: 'linear',
+				center: false,
+				width: 1980,
+				height: 1400,
+				fragments: true,
+				plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealMath.MathJax3],
+				mathjax3: {
+					mathjax: 'tex-svg.js',
+					TeX: { extensions: ['color.js'] }
+				}
+			});
+		</script>
+	</body>
+</html>
