@@ -1038,153 +1038,7 @@
 				</section>
 
 
-				<section class="section-divider">
-					<div class="section-number">5</div>
-					<h2>Backup</h2>
-					
-				</section>
-
-				<section>
-					<div class="title">The network output is a gated sum of the path coordinates</div>
-					<div class="theorem">
-						<div class="label">Fact [Stock &amp; Gribonval, 2022]</div>
-						For every output unit \(j\),
-						\[
-						f_j(x,w)=\sum_{q\in\mathcal Q_j}\alpha_q(x,w)\phi_q(w).
-						\]
-						For \(q\in\mathcal Q\), write
-						\[
-						\alpha_q(x,w)=\xi_q(x)
-						\prod_{v\in q\cap V_H}\mathbf 1_{\{z_v(x,w)>0\}},
-						\]
-						where \(V_H\) is the set of hidden units and \(\xi_q(x)\) is the input coordinate at which \(q\) starts, or \(1\) for a bias path.
-						
-						Writing \(A(X,w)\) that collects all $\alpha_q$, the <b>factorization</b> is \[ 
-						\mu_X(w)=A(X,w)\phi(w). 
-						
-						\]
-					</div>
-				</section>
-
-				<section>
-					<div class="title">The readout is piecewise constant in weights</div>
-					<div class="theorem">
-						<div class="label">Proposition [Bona-Pellissier et al., 2022, Prop. 2]</div>
-						Let \(z(X,w)\) collect all hidden-unit preactivations on \(X\). For a sign pattern \(\kappa\), define
-						\[
-						\W_{X,\kappa}:=\{w:\operatorname{sgn}z(X,w)=\kappa\}.
-						\]
-						The activation operator \(\alpha(X,w)\) is constant on \(\W_{X,\kappa}\). Denote the corresponding linear readout by
-						\[
-						A_{X,\kappa}:\R^{\mathcal Q}\to\R^{N\times n_L}.
-						\]
-						Then
-						\[
-						\mu_X(w)=A_{X,\kappa}\phi(w),\qquad w\in\W_{X,\kappa}.
-						\]
-					</div>
-					
-					<br>
-					<div class=""><b>Remark</b>: Neither the preactivations nor membership in \(\W_{X,\kappa}\) can, in general, be recovered from \(\phi(w)\) alone.</div>
-					
-					
-				</section>
-
-
-
 				
-
-				<section>
-					<div class="title">Computational enumeration example</div>
-					<div class="two-col experiment-setup-layout">
-						<ul class="linear-list compact">
-							<li><b>Task.</b> \(y=(a+b)\bmod 3\), 5/9 train points.</li>
-							<li><b>Model.</b> A \(2\!-\!2\!-\!1\) shallow ReLU network with hidden biases and eight parameters; the training data can be fit exactly.</li>
-							<li><b>Path lift.</b> Six paths, \(\phi:\mathbb R^8\to\mathbb R^6\) again surjective. \(\Sigma=\R^q\) and intersections are trivial.
-							</li>
-						</ul>
-						<img class="experiment-setup-figure"
-							src="figures/experiment/modular_addition_train_split.svg"
-							alt="Modular addition task and five-point training split">
-					</div>
-				</section>
-
-				<section>
-					<div class="title">Exact enumeration for shallow scalar networks</div>
-					<br>
-					Rough steps and counts for this problem: <br><br>
-					<ol class="step-list ">
-						<li>Enumerate feasible neuron gating patterns (modulo hidden-neuron permutation) $\rightarrow 528$.</li>
-						<li>Solve the branch affine equations \(A_{X,\kappa}u=Y\) $\rightarrow 111$.</li>
-						<li>Test weak and strict ReLU consistency with linear programs $\rightarrow 16 / 4$.</li>
-						<li>Force zero preactivations to recover boundary faces and closure relations $\rightarrow 12$.</li>
-					</ol>
-				</section>
-
-				
-
-				<section class="fiber-explorer-slide">
-					<div class="title">Lifted fiber</div>
-					<br><br><br>
-					<iframe
-						class="fiber-explorer-frame"
-						src="fiber-explorer.html?embed=1&amp;v=20260806-1"
-						title="Interactive lifted fiber and input-space partition explorer"
-						loading="eager"
-					></iframe>
-				</section>
-
-				<section>
-					<div class="title">Initialization bias on training illustrated</div>
-					<img class="training-trajectory-figure"
-						src="figures/experiment/training_pytorch_default.png"
-						alt="Training trajectories from PyTorch default initialization">
-					<div class="figure-caption trajectory-caption">
-						PyTorch default: \(W_{hi}\sim\operatorname{Unif}[-1/\sqrt 3,1/\sqrt 3]\),
-						\(a_h\sim\operatorname{Unif}[-1/\sqrt 2,1/\sqrt 2]\).
-					</div>
-				</section>
-
-				<section>
-					<div class="title">Initialization bias on training illustrated</div>
-					<img class="training-trajectory-figure"
-						src="figures/experiment/training_uniform_scale1.png"
-						alt="Training trajectories from uniform initialization with scale one">
-					<div class="figure-caption trajectory-caption">
-						Uniform initialization, scale \(s=1\): \(W_{hi},a_h\sim\operatorname{Unif}[-1,1]\).
-					</div>
-				</section>
-
-				<section>
-					<div class="title">Initialization bias on training illustrated</div>
-					<img class="training-trajectory-figure"
-						src="figures/experiment/training_uniform_scale2.png"
-						alt="Training trajectories from uniform initialization with scale two">
-					<div class="figure-caption trajectory-caption">
-						Uniform initialization, scale \(s=2\): \(W_{hi},a_h\sim\operatorname{Unif}[-2,2]\).
-					</div>
-				</section>
-
-				<section>
-					<div class="title">Initialization bias on training illustrated</div>
-					<img class="training-trajectory-figure"
-						src="figures/experiment/training_uniform_scale3.png"
-						alt="Training trajectories from uniform initialization with scale three">
-					<div class="figure-caption trajectory-caption">
-						Uniform initialization, scale \(s=3\): \(W_{hi},a_h\sim\operatorname{Unif}[-3,3]\).
-					</div>
-				</section>
-
-				<section>
-					<div class="title">Generalization on the training fiber</div>
-					<img class="figure-medium figure-wide" src="figures/experiment/lifted_fiber_test_loss.png" alt="Test loss over the lifted train fiber">
-					<div class="figure-caption">Held-out MSE over the exact training fiber; minimum plotted value approximately \(0.942\).</div>
-					<br>
-					<div>No point of the training fiber is an exact test-set interpolant.</div>
-					<div>However, the example is too small to discuss generalization phenomena (versus just memorization).</div>
-					<br><br>
-					<div class="fragment">We haven't discussed the weight-space fiber. Pre-image is trivial on the smooth locus; less so on the non-admissible set. </div>
-				</section>
 
 
 			</div>
@@ -1206,10 +1060,10 @@
                 if (event.data.key === 'Escape') Reveal.toggleOverview();
             });
 
-            // Warm the next plot and retain its document when navigating back.
+            // Load only the current plot; retain its document on return.
             function warmPlots() {
                 const slides = Reveal.getSlides(), current = slides.indexOf(Reveal.getCurrentSlide());
-                slides.slice(Math.max(0,current), current+3).forEach(slide => {
+                slides.slice(Math.max(0,current), current+1).forEach(slide => {
                     slide.querySelectorAll('iframe[data-plot-src]').forEach(frame => {
                         if (!frame.hasAttribute('src')) frame.src = frame.dataset.plotSrc;
                     });
