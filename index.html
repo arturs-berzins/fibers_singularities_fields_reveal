@@ -159,7 +159,7 @@
 					</div>
 					<div class="solution-bottom-row fragment">
 					<div class="solution-explanation">
-						<span class="fragment">The readout $A$ still depends on the weights through the gates.</span>
+						<span>The readout $A$ still depends on the weights through the gates.</span>
 						 <br>
 						 <span class="fragment"><br>
 						However, $A$ is constant on each region $\W_{X,\kappa}$:
@@ -679,7 +679,7 @@
 						</ul></li>
 						<li>can vary \(n\) and network width</li>
 					</ul></div>
-                        <iframe class="parity-plot-frame fragment" data-src="algorithmic-assets/plots/parity-circuits.html" title="Three-bit parity: switching surfaces"></iframe>
+                        <iframe class="parity-plot-frame fragment" data-plot-src="algorithmic-assets/plots/parity-circuits.html" title="Three-bit parity: switching surfaces"></iframe>
                     </div>
                 </section>
 
@@ -699,12 +699,13 @@
 									<li><a href="algorithmic-assets/plots/xor_hasse_all.svg" target="_blank" rel="noopener">Hasse diagram</a></li>
 								</ul></li>
 						</ul></div>
-                        <iframe class="parity-plot-frame fragment" data-src="algorithmic-assets/plots/xor-projections.html" title="XOR fiber: six connected components"></iframe>
+                        <iframe class="parity-plot-frame fragment" data-plot-src="algorithmic-assets/plots/xor-projections.html" title="XOR fiber: six connected components"></iframe>
                     </div>
                 </section>
 
 				<section class="algorithmic-import section-divider">
 					
+					<div class="section-number">3.5</div>
 					<h2>Algorithmic equivalence</h2>
 					<p>When are two algorithms the same?</p>
 				</section>
@@ -1204,6 +1205,18 @@
                 if (['ArrowLeft', 'PageUp'].includes(event.data.key)) Reveal.prev();
                 if (event.data.key === 'Escape') Reveal.toggleOverview();
             });
+
+            // Warm the next plot and retain its document when navigating back.
+            function warmPlots() {
+                const slides = Reveal.getSlides(), current = slides.indexOf(Reveal.getCurrentSlide());
+                slides.slice(Math.max(0,current), current+3).forEach(slide => {
+                    slide.querySelectorAll('iframe[data-plot-src]').forEach(frame => {
+                        if (!frame.hasAttribute('src')) frame.src = frame.dataset.plotSrc;
+                    });
+                });
+            }
+            Reveal.on('ready', warmPlots);
+            Reveal.on('slidechanged', warmPlots);
 
 			Reveal.initialize({
 				hash: true,
